@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JOHN — Voice AI Calculator | OHN TECHNOLOGIES</title>
+  <style>
+    :root {
+      --primary-blue: #0044AA;
+      --deep-navy: #0A192F;
+      --accent-red: #D63031;
+      --hover-red: #FF7675;
+      --pure-white: #FFFFFF;
+      --off-white: #F4F7FA;
+      --glass-border: rgba(0, 68, 170, 0.15);
+      --card-shadow: 0 15px 35px rgba(10, 25, 47, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #EBF0F5 0%, #D5E1ED 100%);
+      color: #1A202C;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Professional Top Marquee Header */
+    .ticker-wrap {
+      width: 100%;
+      background: var(--deep-navy);
+      border-bottom: 3px solid var(--accent-red);
+      overflow: hidden;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    .ticker {
+      display: inline-block;
+      padding-left: 100%;
+      animation: marquee 28s linear infinite;
+    }
+
+    .ticker-item {
+      display: inline-block;
+      padding: 10px 20px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--pure-white);
+      letter-spacing: 0.5px;
+    }
+
+    .ticker-item span {
+      color: var(--hover-red);
+    }
+
+    @keyframes marquee {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-100%, 0, 0); }
+    }
+
+    /* Main Container */
+    .app-container {
+      width: 92%;
+      max-width: 1100px;
+      margin: 20px auto;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 24px;
+    }
+
+    @media (max-width: 868px) {
+      .app-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Calculator Main Display Unit */
+    .calc-card {
+      background: var(--pure-white);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: var(--card-shadow);
+      border: 1px solid var(--glass-border);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .brand-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--off-white);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+
+    .brand-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary-blue);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title span {
+      color: var(--accent-red);
+    }
+
+    .corp-badge {
+      font-size: 0.75rem;
+      background: var(--off-white);
+      color: var(--primary-blue);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-weight: 700;
+      border: 1px solid var(--glass-border);
+      letter-spacing: 0.5px;
+    }
+
+    /* Voice Visualizer Stage */
+    .avatar-stage {
+      background: linear-gradient(180deg, var(--deep-navy) 0%, #162A45 100%);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      border: 2px solid var(--primary-blue);
+    }
+
+    .status-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--pure-white);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .voice-ring {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--primary-blue) 0%, var(--deep-navy) 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 15px 0;
+      border: 3px solid var(--accent-red);
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .voice-ring.listening {
+      animation: pulse-red 1.2s infinite ease-in-out;
+      border-color: var(--hover-red);
+    }
+
+    .voice-ring.speaking {
+      animation: pulse-blue 1s infinite ease-in-out;
+      border-color: var(--pure-white);
+    }
+
+    @keyframes pulse-red {
+      0% { box-shadow: 0 0 0 0 rgba(214, 48, 49, 0.7); }
+      70% { box-shadow: 0 0 0 22px rgba(214, 48, 49, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(214, 48, 49, 0); }
+    }
+
+    @keyframes pulse-blue {
+      0% { box-shadow: 0 0 0 0 rgba(0, 68, 170, 0.8); }
+      70% { box-shadow: 0 0 0 25px rgba(0, 68, 170, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(0, 68, 170, 0); }
+    }
+
+    .john-avatar {
+      font-size: 2.5rem;
+    }
+
+    .speech-subtitles {
+      color: var(--pure-white);
+      font-size: 0.95rem;
+      text-align: center;
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 500;
+      padding: 0 10px;
+    }
+
+    /* Screen Display */
+    .digital-screen {
+      background: var(--off-white);
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin: 20px 0;
+      border: 1px solid var(--glass-border);
+      text-align: right;
+    }
+
+    .expression-line {
+      font-size: 0.95rem;
+      color: #64748B;
+      min-height: 20px;
+      font-weight: 600;
+    }
+
+    .result-line {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--primary-blue);
+      margin-top: 4px;
+      word-break: break-all;
+    }
+
+    /* Controls */
+    .action-controls {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn-mic {
+      flex: 2;
+      background: linear-gradient(135deg, var(--accent-red) 0%, #B71C1C 100%);
+      color: var(--pure-white);
+      border: none;
+      padding: 16px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(214, 48, 49, 0.35);
+      transition: transform 0.1s, background 0.2s;
+    }
+
+    .btn-mic:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, #E53935 0%, var(--accent-red) 100%);
+    }
+
+    .btn-clear {
+      flex: 1;
+      background: var(--primary-blue);
+      color: var(--pure-white);
+      border: none;
+      padding: 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-clear:hover {
+      background: #003380;
+    }
+
+    /* Sidebar / Memory & Support */
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .panel-card {
+      background: var(--pure-white);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--card-shadow);
+      border: 1px solid var(--glass-border);
+    }
+
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary-blue);
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .history-list {
+      list-style: none;
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      background: var(--off-white);
+      padding: 10px 12px;
+      border-radius: 8px;
+      border-left: 4px solid var(--primary-blue);
+      font-size: 0.85rem;
+    }
+
+    .history-exp {
+      color: #64748B;
+      font-weight: 600;
+    }
+
+    .history-res {
+      color: var(--accent-red);
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .whatsapp-btn {
+      background: #25D366;
+      color: white;
+      text-decoration: none;
+      padding: 14px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);
+      transition: opacity 0.2s;
+    }
+
+    .whatsapp-btn:hover {
+      opacity: 0.9;
+    }
+
+    /* Instruction Box */
+    .tips-box {
+      font-size: 0.8rem;
+      color: #475569;
+      line-height: 1.5;
+    }
+
+    .tips-box ul {
+      padding-left: 18px;
+      margin-top: 6px;
+    }
+
+    footer {
+      margin-top: auto;
+      padding: 16px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: #64748B;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- High-Graphics Professional Marquee -->
+  <div class="ticker-wrap">
+    <div class="ticker">
+      <div class="ticker-item">⚡ WELCOME TO <span>JOHN AI CALCULATOR</span></div>
+      <div class="ticker-item">💡 POWERED BY <span>OHN TECHNOLOGIES</span></div>
+      <div class="ticker-item">🗣️ SPEAK DIRECTLY: <span>"JOHN, WHAT IS 125 MULTIPLIED BY 8?"</span></div>
+      <div class="ticker-item">📱 WHATSAPP SUPPORT & INQUIRIES: <span>+256 784 475 539</span></div>
+      <div class="ticker-item">🚀 ACCURATE VOICE MATHEMATICAL ANALYSIS ENGINE</div>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <!-- Main Interactive Unit -->
+    <div class="calc-card">
+      <div class="brand-header">
+        <div class="brand-title">
+          <span>JOHN</span> CALCULATOR
+        </div>
+        <div class="corp-badge">OHN TECHNOLOGIES</div>
+      </div>
+
+      <!-- Avatar Stage -->
+      <div class="avatar-stage">
+        <div class="status-badge" id="statusBadge">STATUS: STANDBY</div>
+        <div class="voice-ring" id="voiceRing">
+          <div class="john-avatar">👨‍💼</div>
+        </div>
+        <div class="speech-subtitles" id="subtitles">
+          Click "Tap to Speak" and say a calculation starting with "John"...
+        </div>
+      </div>
+
+      <!-- Result Screen -->
+      <div class="digital-screen">
+        <div class="expression-line" id="expressionDisplay">Awaiting input...</div>
+        <div class="result-line" id="resultDisplay">0</div>
+      </div>
+
+      <!-- Controls -->
+      <div class="action-controls">
+        <button class="btn-mic" id="micBtn" onclick="toggleListening()">
+          <span id="micIcon">🎙️</span> <span id="micText">Tap to Speak to John</span>
+        </button>
+        <button class="btn-clear" onclick="clearCalculator()">Clear</button>
+      </div>
+    </div>
+
+    <!-- Side Panel -->
+    <div class="side-panel">
+      <!-- Direct WhatsApp Support Link -->
+      <a href="https://wa.me/256784475539?text=Hello%20OHN%20TECHNOLOGIES,%20I%20am%20using%20the%20JOHN%20Voice%20Calculator." target="_blank" class="whatsapp-btn">
+        <span>💬</span> Chat on WhatsApp (0784475539)
+      </a>
+
+      <!-- Voice Command Quick Tips -->
+      <div class="panel-card">
+        <div class="panel-title">How to Ask John</div>
+        <div class="tips-box">
+          <p>Always prefix your question with <b>"John"</b>:</p>
+          <ul>
+            <li><i>"John, what is 45 plus 95?"</i></li>
+            <li><i>"John, multiply 12 by 15"</i></li>
+            <li><i>"John, what is 20 percent of 500?"</i></li>
+            <li><i>"John, divide 1000 by 4"</i></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Mathematical Audit / Memory Log -->
+      <div class="panel-card">
+        <div class="panel-title">
+          <span>Calculation Audit</span>
+          <small style="font-size:0.7rem; cursor:pointer; color:var(--accent-red);" onclick="clearHistory()">Clear Log</small>
+        </div>
+        <ul class="history-list" id="historyList">
+          <!-- History dynamic entries -->
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    © OHN TECHNOLOGIES. All Rights Reserved. | Professional AI Engineering
+  </footer>
+
+  <script>
+    // Speech Recognition & Synthesis Initializations
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition;
+    let isListening = false;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        isListening = true;
+        updateUI('listening', 'Listening to your command...', 'LISTENING');
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById('subtitles').innerText = `"${transcript}"`;
+        processVoiceCommand(transcript);
+      };
+
+      recognition.onerror = (event) => {
+        updateUI('idle', 'Could not catch that clearly. Please try again.', 'ERROR');
+        speakText("I didn't catch that clearly. Please tap the microphone and try again.");
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        if (document.getElementById('statusBadge').innerText === 'LISTENING') {
+          updateUI('idle', 'Click "Tap to Speak" and say a calculation...', 'STANDBY');
+        }
+      };
+    } else {
+      alert("Speech Recognition is not supported by your browser. Please use Google Chrome or MS Edge.");
+    }
+
+    function toggleListening() {
+      if (!recognition) return;
+      if (isListening) {
+        recognition.stop();
+      } else {
+        window.speechSynthesis.cancel(); // Interrupt ongoing speech
+        recognition.start();
+      }
+    }
+
+    function processVoiceCommand(command) {
+      const cleanCmd = command.toLowerCase().trim();
+      
+      // Enforce the "John" prefix or direct address context
+      let expression = cleanCmd;
+      if (expression.startsWith("john")) {
+        expression = expression.replace("john", "").trim();
+      }
+
+      // Voice triggers for clearing screen
+      if (expression.includes("clear") || expression.includes("reset")) {
+        clearCalculator();
+        speakText("Calculator reset, standing by.");
+        return;
+      }
+
+      // Convert vocalized math terms to arithmetic symbols
+      let parsedExp = expression
+        .replace(/plus/g, '+')
+        .replace(/added to/g, '+')
+        .replace(/minus/g, '-')
+        .replace(/subtract/g, '-')
+        .replace(/times/g, '*')
+        .replace(/multiplied by/g, '*')
+        .replace(/multiply/g, '*')
+        .replace(/x/g, '*')
+        .replace(/divided by/g, '/')
+        .replace(/divide/g, '/')
+        .replace(/over/g, '/')
+        .replace(/percent of/g, '%of')
+        .replace(/what is/g, '')
+        .replace(/calculate/g, '')
+        .replace(/equal to/g, '')
+        .replace(/equals/g, '')
+        .trim();
+
+      // Percentage calculation logic (e.g., 20% of 500)
+      if (parsedExp.includes('%of')) {
+        const parts = parsedExp.split('%of');
+        if (parts.length === 2) {
+          const percent = parseFloat(parts[0]);
+          const total = parseFloat(parts[1]);
+          if (!isNaN(percent) && !isNaN(total)) {
+            const res = (percent / 100) * total;
+            displayResult(`${percent}% of ${total}`, res);
+            speakResult(res);
+            return;
+          }
+        }
+      }
+
+      // Sanitize remaining string for standard arithmetic calculation
+      parsedExp = parsedExp.replace(/[^0-9+\-*/().]/g, '');
+
+      try {
+        if (!parsedExp) throw new Error("Empty");
+        // Safe evaluation execution
+        const answer = Function(`'use strict'; return (${parsedExp})`)();
+        
+        if (isNaN(answer) || !isFinite(answer)) {
+          throw new Error("Invalid output");
+        }
+
+        const formattedAnswer = Number.isInteger(answer) ? answer : answer.toFixed(4);
+        displayResult(parsedExp, formattedAnswer);
+        speakResult(formattedAnswer);
+      } catch (e) {
+        updateUI('idle', 'Invalid calculation prompt.', 'ERROR');
+        speakText("Sorry, I could not perform that calculation. Please ensure your expression is valid.");
+      }
+    }
+
+    function speakResult(result) {
+      speakText(`The answer is ${result}`);
+    }
+
+    function speakText(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 0.95;
+        utterance.pitch = 1.0;
+
+        utterance.onstart = () => {
+          updateUI('speaking', text, 'JOHN SPEAKING');
+        };
+
+        utterance.onend = () => {
+          updateUI('idle', 'Click "Tap to Speak" and say a calculation...', 'STANDBY');
+        };
+
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    function displayResult(exp, res) {
+      document.getElementById('expressionDisplay').innerText = exp + ' =';
+      document.getElementById('resultDisplay').innerText = res;
+      addToHistory(exp, res);
+    }
+
+    function addToHistory(exp, res) {
+      const historyList = document.getElementById('historyList');
+      const li = document.createElement('li');
+      li.className = 'history-item';
+      li.innerHTML = `<div class="history-exp">${exp}</div><div class="history-res">= ${res}</div>`;
+      historyList.prepend(li);
+    }
+
+    function clearHistory() {
+      document.getElementById('historyList').innerHTML = '';
+    }
+
+    function clearCalculator() {
+      document.getElementById('expressionDisplay').innerText = 'Awaiting input...';
+      document.getElementById('resultDisplay').innerText = '0';
+      document.getElementById('subtitles').innerText = 'Click "Tap to Speak" and say a calculation starting with "John"...';
+      updateUI('idle', 'Click "Tap to Speak" and say a calculation...', 'STANDBY');
+    }
+
+    function updateUI(state, text, badgeText) {
+      const ring = document.getElementById('voiceRing');
+      const micText = document.getElementById('micText');
+      const badge = document.getElementById('statusBadge');
+      const subtitles = document.getElementById('subtitles');
+
+      badge.innerText = `STATUS: ${badgeText}`;
+      subtitles.innerText = text;
+
+      ring.classList.remove('listening', 'speaking');
+
+      if (state === 'listening') {
+        ring.classList.add('listening');
+        micText.innerText = 'Listening...';
+      } else if (state === 'speaking') {
+        ring.classList.add('speaking');
+        micText.innerText = 'John is Speaking';
+      } else {
+        micText.innerText = 'Tap to Speak to John';
+      }
+    }
+  </script>
+</body>
+</html>
